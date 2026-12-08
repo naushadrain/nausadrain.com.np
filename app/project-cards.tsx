@@ -1,25 +1,63 @@
-"use client";
+﻿"use client";
+
 import { useState } from "react";
+import { flushSync } from "react-dom";
+import { LazyMotion, domMax, m, useReducedMotion } from "motion/react";
 import { projects } from "./projects";
-function Screenshot({ project }: { project: (typeof projects)[number] }) {
+
+const categories = ["All Projects", "SaaS", "ERP", "Healthcare", "E-commerce", "Corporate Websites", "Other Applications"];
+type Project = (typeof projects)[number];
+
+function Preview({ project }: { project: Project }) {
   const [failed, setFailed] = useState(false);
-  return (
-    <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-panel-soft to-ink">
-      {project.image && !failed ? (
-        <img
-          src={`/images/${project.image}`}
-          alt={`Screenshot of ${project.title}`}
-          loading="lazy"
-          onError={() => setFailed(true)}
-          className="size-full object-cover object-top"
-        />
-      ) : (
-        <div className="flex size-full flex-col items-center justify-center gap-2 p-6 text-center">
-          <span className="text-4xl font-bold text-white">{project.title.slice(0, 2).toUpperCase()}</span>
-          <span className="text-xs text-slate-400">{project.label}</span>
-        </div>
-      )}
-    </div>
-  );
+  return <div className="preview">
+    <div className="browser-bar" aria-hidden="true"><span className="browser-dots">● ● ●</span>{project.url ? new URL(project.url).hostname : project.category}</div>
+    {project.image && !failed
+      ? <img loading="lazy" src={"/images/" + project.image} alt={project.title + " website screenshot"} onError={() => setFailed(true)} />
+      : <div className="project-monogram" aria-hidden="true">{project.title.split(" ").slice(0,2).map(w => w[0]).join("")}</div>}
+  </div>;
 }
-export default function ProjectCards(){return <>{projects.map((p,i)=><article key={p.title} className="group flex flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-panel transition hover:-translate-y-1 hover:border-mint/30"><div className="border-b border-white/10 bg-panel-soft p-3"><div className="overflow-hidden rounded-xl border border-white/10"><div className="flex gap-2 p-3 text-xs text-slate-400"><span className="text-mint">● ● ●</span>{p.url ? p.url.replace(/^https?:\/\//,'') : 'Portfolio project'}</div><Screenshot project={p}/></div></div><div className="flex flex-1 flex-col p-7"><div className="flex justify-between text-xs uppercase tracking-wider text-mint"><span>{p.label}</span><span>{String(i+1).padStart(2,'0')}</span></div><h3 className="mt-5 text-2xl font-bold text-white">{p.title}</h3><p className="mt-3 flex-1 leading-7 text-slate-400">{p.desc}</p><div className="mt-6 flex flex-wrap gap-2">{p.tags.map(tag=><span key={tag} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300">{tag}</span>)}</div><div className="mt-7 flex flex-wrap gap-3">{p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-mint px-4 py-2 text-xs font-bold text-ink">Visit live site ↗</a>}{p.code && <a href={p.code} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white">{p.codeLabel || 'GitHub'} code</a>}</div></div></article>)}</>}
+
+function Card({ project, index }: { project: Project; index: number }) {
+  const reduced = useReducedMotion();
+  return <m.div style={{viewTransitionName: "project-" + project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}} layout={reduced ? false : "position"} initial={false} transition={{duration: reduced ? 0 : .32}} className="card-slot">
+    <m.article className="project-card" data-light initial={false} whileInView={reduced ? undefined : { y: [10,0], opacity: [.8,1] }} viewport={{once:true,amount:.05}} transition={{duration:.45,delay:index%3*.055}}>
+      <Preview project={project} />
+      <div className="project-body"><div className="project-meta"><span>{project.label}</span>{project.status !== "Portfolio project" && <span className="project-status" data-status={project.status}>{project.status}</span>}</div>
+        <h3>{project.title}</h3><p>{project.desc}</p>
+        <ul className="tags">{project.tags.map(tag=><li key={tag}>{tag}</li>)}</ul>
+        {(project.url || project.code) && <div className="project-actions">
+          {project.url && <a href={project.url} target="_blank" rel="noopener noreferrer">Visit live site ↗</a>}
+          {project.code && <a href={project.code} target="_blank" rel="noopener noreferrer">{project.codeLabel} code ↗</a>}
+        </div>}
+      </div>
+    </m.article>
+  </m.div>;
+}
+
+export default function ProjectCards() {
+  const [category, setCategory] = useState("All Projects");
+  const reduced = useReducedMotion();
+  function selectCategory(name: string) {
+    if (name === category) return;
+    if (!document.startViewTransition || reduced) { setCategory(name); return; }
+    document.startViewTransition(() => flushSync(() => setCategory(name)));
+  }
+  const all = category === categories[0];
+  const filtered = projects.filter(project => all || project.category === category);
+  const groups = all ? [
+    {name:"Featured projects",items:filtered.filter(p=>p.featured)},
+    {name:"More projects",items:filtered.filter(p=>!p.featured)}
+  ] : [{name:category,items:filtered}];
+  return <LazyMotion features={domMax}>
+    <div className="filters" role="group" aria-label="Filter projects">{categories.map(name =>
+      <button key={name} aria-pressed={name===category} onClick={()=>selectCategory(name)}>{name}</button>)}</div>
+    <span role="status" className="sr-only">{filtered.length} projects shown</span>
+    {groups.map(group=><section key={group.name} aria-label={group.name} className="project-group">
+      {all && <h3 className="collection-heading">{group.name}</h3>}
+      <div className={"projects-grid" + (group.name==="Featured projects" ? " featured" : "")}>
+        {group.items.map((project,i)=><Card key={project.title} project={project} index={i} />)}
+      </div>
+    </section>)}
+  </LazyMotion>;
+}
