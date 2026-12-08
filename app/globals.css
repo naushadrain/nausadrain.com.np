@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+    @theme {
+      --font-sans: "DM Sans", sans-serif;
+      --font-display: "Manrope", sans-serif;
+      --font-mono: "Space Mono", monospace;
+      --color-ink: #07111f;
+      --color-panel: #0b1728;
+      --color-panel-soft: #111f33;
+      --color-mint: #5eead4;
+      --color-cyan: #38bdf8;
+      --color-violet: #a78bfa;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: .45; }
+      50% { opacity: .8; }
+    }
+
+    .grid-fade {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black 0%, transparent 78%);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .text-balance { text-wrap: balance; }
+  
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none;} *{animation:none!important;scroll-behavior:auto!important;}}
