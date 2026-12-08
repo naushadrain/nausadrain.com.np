@@ -33,8 +33,12 @@ strong { color: #e4effa; }
 .desktop-links a:is(:hover,[aria-current])::after { transform:scaleX(1); }
 .site-header a[aria-current] { color:var(--color-brand); }
 .cv-link,.menu-toggle,.filters button,.project-actions a,.marquee button { border:1px solid #ffffff26; border-radius:2rem; padding:.55rem 1rem; font-size:.83rem; font-weight:600; transition:color .2s,background .2s,border-color .2s,transform .2s; }
-.cv-link { gap:.75rem; color:#d7e6f6; }
-.cv-link span { color:var(--color-brand); }
+.cv-link { gap:.3rem; color:#d7e6f6; white-space:nowrap; }
+.cv-link [aria-hidden] { color:var(--color-brand); }
+@media (max-width:960px) {
+  .cv-link { padding-inline:.6rem; }
+  .cv-link .download-prefix { display:none; }
+}
 .menu-toggle,#mobile-links,.fallback-nav { display:none; }
 .intro { position:fixed; inset:0; z-index:70; pointer-events:none; display:grid; place-items:center; background:var(--color-canvas); animation:intro-out .68s both; }
 .intro b { width:4rem; height:4rem; font-size:1.7rem; box-shadow:0 0 58px #5eead42c; animation:rise .35s both; }

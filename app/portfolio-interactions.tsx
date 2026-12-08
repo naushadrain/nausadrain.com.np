@@ -45,7 +45,8 @@ export function Header() {
     <nav className="nav-shell" aria-label="Primary">
       <a className="identity" href="#home" onClick={() => setOpen(false)}><b>NR</b><span>Naushad Rain</span></a>
       <div className="desktop-links">{links}</div>
-      <a className="cv-link" href="/Mohammad_Naushad_Rain_CV.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
+      <a className="cv-link" href="/Mohammad_Naushad_Rain_CV.pdf" download aria-label="Download CV (PDF)"><span className="download-prefix">Download </span>CV <span aria-hidden="true">↓</span></a>
+      <a className="cv-link" href="/Mohammad_Naushad_Rain_Cover_Letter.pdf" download aria-label="Download cover letter (PDF)">Cover letter <span aria-hidden="true">↓</span></a>
       <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="mobile-links" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>
     </nav>
     <nav id="mobile-links" aria-label="Mobile" hidden={!open}>{links}</nav>
